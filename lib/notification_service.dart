@@ -7,6 +7,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'firebase_options.dart';
 import 'notification_detail_screen.dart';
 
+
 /// Kunci global Navigator, supaya kita bisa pindah halaman
 /// dari luar widget (misalnya saat notifikasi di-klik).
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

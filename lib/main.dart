@@ -5,20 +5,35 @@ import 'package:pertemuan_8/fcm_token_card.dart';
 import 'firebase_options.dart';
 import 'notification_service.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Inisialisasi Firebase
-  // Inisialisasi menggunakan opsi yang di-generate sesuai platform
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-  //   await Firebase.initializeApp();
 
   runApp(const MyApp());
   await NotificationService.init();
-  
+}
+
+/// Fungsi untuk menyimpan FCM token ke Cloud Firestore di koleksi users/{uid}
+Future<void> saveFcmTokenToFirestore(User user) async {
+  try {
+    final token = await FirebaseMessaging.instance.getToken();
+    if (token != null) {
+      await FirebaseFirestore.instance.collection('users').doc(user.uid).set({
+        'uid': user.uid,
+        'email': user.email,
+        'fcmToken': token,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+      debugPrint('[Firestore] FCM Token tersimpan untuk UID: ${user.uid}');
+    }
+    
+  } catch (e) {
+    debugPrint('[Firestore] Gagal menyimpan FCM Token: $e');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -32,7 +47,6 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(
         primarySwatch: Colors.blue,
       ),
-      // Menggunakan StreamBuilder untuk mendeteksi status login
       home: const AuthWrapper(),
     );
   }
@@ -46,17 +60,14 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: FirebaseAuth.instance.authStateChanges(),
       builder: (context, snapshot) {
-        // Menampilkan loading saat mengecek status
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        // Jika terdapat data user (sudah login), tampilkan halaman info
         if (snapshot.hasData) {
           return UserInfoScreen(user: snapshot.data!);
         }
-        // Jika tidak ada data user, tampilkan halaman login
         return const LoginScreen();
       },
     );
@@ -84,11 +95,13 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      // Jika berhasil, AuthWrapper otomatis mendeteksi perubahan stream
+      if (credential.user != null) {
+        await saveFcmTokenToFirestore(credential.user!);
+      }
     } on FirebaseAuthException catch (e) {
       setState(() {
         _errorMessage = e.message ?? 'Terjadi kesalahan saat login.';
@@ -161,7 +174,6 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 /// Halaman Informasi User
-/// Halaman Informasi User
 class UserInfoScreen extends StatefulWidget {
   final User user;
 
@@ -173,6 +185,12 @@ class UserInfoScreen extends StatefulWidget {
 
 class _UserInfoScreenState extends State<UserInfoScreen> {
   bool _isSubscribed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    saveFcmTokenToFirestore(widget.user);
+  }
 
   Future<void> _logout() async {
     await FirebaseAuth.instance.signOut();
@@ -220,7 +238,6 @@ class _UserInfoScreenState extends State<UserInfoScreen> {
                 const SizedBox(height: 16),
                 const FcmTokenCard(),
                 const SizedBox(height: 16),
-                // Card Subscribe / Unsubscribe Topic "kelas"
                 Card(
                   elevation: 4,
                   child: Padding(
