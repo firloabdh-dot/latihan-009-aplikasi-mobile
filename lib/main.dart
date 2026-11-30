@@ -161,13 +161,39 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 /// Halaman Informasi User
-class UserInfoScreen extends StatelessWidget {
+/// Halaman Informasi User
+class UserInfoScreen extends StatefulWidget {
   final User user;
 
   const UserInfoScreen({Key? key, required this.user}) : super(key: key);
 
+  @override
+  State<UserInfoScreen> createState() => _UserInfoScreenState();
+}
+
+class _UserInfoScreenState extends State<UserInfoScreen> {
+  bool _isSubscribed = false;
+
   Future<void> _logout() async {
     await FirebaseAuth.instance.signOut();
+  }
+
+  Future<void> _subscribeKelas() async {
+    await FirebaseMessaging.instance.subscribeToTopic('kelas');
+    if (!mounted) return;
+    setState(() => _isSubscribed = true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Berhasil subscribe topic "kelas"')),
+    );
+  }
+
+  Future<void> _unsubscribeKelas() async {
+    await FirebaseMessaging.instance.unsubscribeFromTopic('kelas');
+    if (!mounted) return;
+    setState(() => _isSubscribed = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Berhasil unsubscribe topic "kelas"')),
+    );
   }
 
   @override
@@ -183,42 +209,75 @@ class UserInfoScreen extends StatelessWidget {
           )
         ],
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(height: 16),
-              const FcmTokenCard(),
-              const Icon(Icons.account_circle, size: 100, color: Colors.blue),
-                const SizedBox(height: 24),
-              const Text(
-                'Login Berhasil!',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              Card(
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('UID: ${user.uid}', 
-                          style: const TextStyle(fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 8),
-                      Text('Email: ${user.email ?? "Tidak ada email"}'),
-                      const SizedBox(height: 8),
-                      Text('Email Terverifikasi: ${user.emailVerified ? "Ya" : "Tidak"}'),
-                      const SizedBox(height: 8),
-                      Text('Terakhir Login: ${user.metadata.lastSignInTime.toString()}'),
-                    ],
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(height: 16),
+                const FcmTokenCard(),
+                const SizedBox(height: 16),
+                // Card Subscribe / Unsubscribe Topic "kelas"
+                Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Topic "kelas": ${_isSubscribed ? "Subscribed" : "Unsubscribed"}',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ElevatedButton(
+                              onPressed: _subscribeKelas,
+                              child: const Text('Subscribe'),
+                            ),
+                            OutlinedButton(
+                              onPressed: _unsubscribeKelas,
+                              child: const Text('Unsubscribe'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 24),
+                const Icon(Icons.account_circle, size: 100, color: Colors.blue),
+                const SizedBox(height: 16),
+                const Text(
+                  'Login Berhasil!',
+                  style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 16),
+                Card(
+                  elevation: 4,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('UID: ${widget.user.uid}',
+                            style: const TextStyle(fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 8),
+                        Text('Email: ${widget.user.email ?? "Tidak ada email"}'),
+                        const SizedBox(height: 8),
+                        Text('Email Terverifikasi: ${widget.user.emailVerified ? "Ya" : "Tidak"}'),
+                        const SizedBox(height: 8),
+                        Text('Terakhir Login: ${widget.user.metadata.lastSignInTime.toString()}'),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
