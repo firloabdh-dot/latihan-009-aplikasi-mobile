@@ -22,7 +22,7 @@ class ApiException implements Exception {
 class ApiService {
   ApiService._();
 
-  static Future> _headers() async {
+  static Future<Map<String, String>> _headers() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       throw ApiException('Anda belum login', statusCode: 401);
@@ -35,7 +35,7 @@ class ApiService {
     };
   }
 
-  static Future> _send(
+  static Future<Map<String, dynamic>> _send(
     String method,
     String path, {
     Map<String, dynamic>? body,
