@@ -1,31 +1,54 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:pertemuan_8/api/api_service.dart';
 
-/// Halaman yang dibuka ketika notifikasi di-klik.
-class NotificationDetailScreen extends StatelessWidget {
+class NotificationDetailScreen extends StatefulWidget {
   final Map<String, dynamic> data;
 
   const NotificationDetailScreen({super.key, required this.data});
 
   @override
-  Widget build(BuildContext context) {
-    // Cek apakah kategori adalah promo
-    final isPromo = data['kategori']?.toString().toLowerCase() == 'promo';
+  State<NotificationDetailScreen> createState() =>
+      _NotificationDetailScreenState();
+}
 
-    // Pisahkan title & body dari data tambahan
+class _NotificationDetailScreenState extends State<NotificationDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _markAsRead();
+  }
+
+  Future<void> _markAsRead() async {
+    final id = int.tryParse(widget.data['notification_id']?.toString() ?? '');
+    if (id == null) return;
+    if (FirebaseAuth.instance.currentUser == null) {
+      await FirebaseAuth.instance
+          .authStateChanges()
+          .firstWhere((user) => user != null)
+          .timeout(const Duration(seconds: 5), onTimeout: () => null);
+    }
+    try {
+      await ApiService.markAsRead(id);
+    } on ApiException catch (e) {
+      debugPrint('[API] Gagal menandai dibaca: $e');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final data = widget.data;
     final extraData = Map<String, dynamic>.from(data)
       ..remove('title')
-      ..remove('body');
+      ..remove('body')
+      ..remove('notification_id');
 
     return Scaffold(
       appBar: AppBar(title: const Text('Detail Notifikasi')),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          Icon(
-            isPromo ? Icons.shopping_cart : Icons.notifications_active,
-            size: 80,
-            color: isPromo ? Colors.green : Colors.orange,
-          ),
+          const Icon(Icons.notifications_active, size: 80, color: Colors.orange),
           const SizedBox(height: 16),
           Text(
             data['title']?.toString() ?? '-',
