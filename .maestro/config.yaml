@@ -1,0 +1,5 @@
+# Konfigurasi Maestro E2E Test — Proyek Akhir UAS Aplikasi Mobile
+# Jalankan semua skenario sekaligus: maestro test .maestro
+flows:
+  - "01_login_dan_riwayat_chat.yaml"
+  - "02_cari_chat_dan_semua_kontak.yaml"
