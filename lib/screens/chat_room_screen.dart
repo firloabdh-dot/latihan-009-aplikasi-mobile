@@ -96,7 +96,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
       _fetchNew();
       _startPolling();
     } else if (state == AppLifecycleState.paused) {
-      ChatRoomScreen.activeChatId = null; // di background → notifikasi boleh muncul
+      ChatRoomScreen.activeChatId =
+          null; // di background → notifikasi boleh muncul
       _pollTimer?.cancel();
     }
   }
@@ -162,8 +163,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
     if (_fetching || _loading || !mounted) return;
     _fetching = true;
     try {
-      final page =
-          await ApiService.getMessages(widget.chatId, afterId: _lastServerId);
+      final page = await ApiService.getMessages(
+        widget.chatId,
+        afterId: _lastServerId,
+      );
       if (!mounted) return;
       var adaPesanMasuk = false;
       setState(() {
@@ -242,7 +245,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
   // ------------------------------------------------------------ KIRIM
 
   String _newClientId() =>
-      '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(1 << 32)}';
+      '${DateTime.now().microsecondsSinceEpoch}-${_random.nextInt(0x7fffffff)}';
 
   Future<void> _send() async {
     final text = _input.text.trim();
@@ -497,10 +500,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen>
         MessageBubble(
           message: m,
           status: m.isMine
-              ? m.statusWith(
-                  deliveredUpTo: _deliveredUpTo,
-                  readUpTo: _readUpTo,
-                )
+              ? m.statusWith(deliveredUpTo: _deliveredUpTo, readUpTo: _readUpTo)
               : null,
           onRetry: () => _retry(m),
           // Ekor hanya di pesan pertama dari rangkaian pengirim yang sama
