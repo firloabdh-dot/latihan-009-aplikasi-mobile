@@ -1,0 +1,56 @@
+# Use Case 2: Login, Pencarian Riwayat Chat & Daftar Semua User/Kontak
+# Fitur yang diuji: Pencarian riwayat chat + melihat daftar seluruh user terdaftar
+# Override opsional:
+#   maestro test -e SEARCH_KEYWORD=ilyas .maestro/02_cari_chat_dan_semua_kontak.yaml
+appId: com.example.pertemuan_8
+env:
+  EMAIL: firloabdh@gmail.com
+  PASSWORD: firlo123
+  SEARCH_KEYWORD: a
+---
+# 1. Login ke aplikasi dan masuk Dashboard
+- runFlow: login.yaml
+
+# 2. Buka halaman Chat
+- tapOn: "Chat"
+- extendedWaitUntil:
+    visible: "Chat baru"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- assertNotVisible: "Coba lagi"
+
+# 3. Uji fitur pencarian riwayat chat berdasarkan nama / isi pesan
+- tapOn: "Cari"
+- extendedWaitUntil:
+    visible: "Cari nama atau pesan..."
+    timeout: 10000
+- inputText: "${SEARCH_KEYWORD}"
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "07_pencarian_riwayat_chat"
+
+# 4. Buka daftar semua user / kontak terdaftar lewat tombol FAB "Chat baru"
+- tapOn: "Chat baru"
+- extendedWaitUntil:
+    visible: "Pilih kontak"
+    timeout: 15000
+- extendedWaitUntil:
+    visible: "Cari nama, email, atau NIM"
+    timeout: 10000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: "08_daftar_semua_user_atas"
+
+# 5. Scroll daftar kontak untuk menampilkan semua user terdaftar
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "09_daftar_semua_user_bawah"
+
+# 6. Kembali ke halaman daftar Chat
+- back
+- extendedWaitUntil:
+    visible: "Chat baru"
+    timeout: 10000

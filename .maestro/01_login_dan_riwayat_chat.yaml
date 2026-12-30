@@ -1,0 +1,90 @@
+# Use Case 1: Login & Memunculkan Riwayat Chat Semua Orang
+# Fitur yang diuji: Autentikasi Login + Daftar & Isi Riwayat Chat
+# Override akun opsional:
+#   maestro test -e EMAIL=email@anda.com -e PASSWORD=password .maestro/01_login_dan_riwayat_chat.yaml
+appId: com.example.pertemuan_8
+env:
+  EMAIL: firlo@gmail.com
+  PASSWORD: 123456
+---
+# 1. Login ke aplikasi dan masuk Dashboard
+- runFlow: login.yaml
+- takeScreenshot: "01_dashboard_setelah_login"
+
+# 2. Buka halaman Chat untuk memunculkan daftar riwayat chat semua orang
+- tapOn: "Chat"
+- extendedWaitUntil:
+    visible: "Chat baru"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+
+# Pastikan berhasil terhubung ke backend API (tidak muncul tombol error "Coba lagi")
+- assertVisible: "Chat"
+- assertNotVisible: "Coba lagi"
+- takeScreenshot: "02_riwayat_chat_semua_orang_atas"
+
+# 3. Scroll daftar untuk menampilkan seluruh riwayat chat orang-orang di bawah
+- scroll
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: "03_riwayat_chat_semua_orang_bawah"
+
+# Kembali ke atas sekaligus refresh daftar chat
+- swipe:
+    start: 50%, 30%
+    end: 50%, 80%
+- waitForAnimationToEnd:
+    timeout: 3000
+
+# 4. Buka riwayat percakapan orang ke-1 (jika ada percakapan di daftar)
+- tapOn:
+    point: "50%,18%"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Ketik pesan"
+    commands:
+      - takeScreenshot: "04_isi_riwayat_chat_orang_1"
+      - back
+      - extendedWaitUntil:
+          visible: "Chat baru"
+          timeout: 10000
+
+# 5. Buka riwayat percakapan orang ke-2 (jika ada)
+- tapOn:
+    point: "50%,28%"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Ketik pesan"
+    commands:
+      - takeScreenshot: "05_isi_riwayat_chat_orang_2"
+      - back
+      - extendedWaitUntil:
+          visible: "Chat baru"
+          timeout: 10000
+
+# 6. Buka riwayat percakapan orang ke-3 (jika ada)
+- tapOn:
+    point: "50%,38%"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 5000
+- runFlow:
+    when:
+      visible: "Ketik pesan"
+    commands:
+      - takeScreenshot: "06_isi_riwayat_chat_orang_3"
+      - back
+      - extendedWaitUntil:
+          visible: "Chat baru"
+          timeout: 10000
+
+# Verifikasi akhir tetap berada di halaman daftar Chat dengan normal
+- assertVisible: "Chat"
+- assertVisible: "Chat baru"

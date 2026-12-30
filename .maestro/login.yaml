@@ -1,0 +1,31 @@
+# Subflow reusable: Login menggunakan Firebase Authentication
+appId: com.example.pertemuan_8
+---
+- launchApp:
+    clearState: true
+    permissions:
+      all: allow
+
+# Pastikan halaman Login Firebase muncul
+- extendedWaitUntil:
+    visible: "Login Firebase"
+    timeout: 15000
+
+# Isi form Email & Password
+- tapOn: "Email"
+- inputText: "${EMAIL}"
+
+- tapOn: "Password"
+- inputText: "${PASSWORD}"
+- hideKeyboard
+
+# Tekan tombol Login (regex exact agar tidak tertukar dengan judul "Login Firebase")
+- tapOn: "^Login$"
+
+# Tunggu autentikasi Firebase & sinkronisasi /api/me/login ke Dashboard selesai
+- extendedWaitUntil:
+    visible: "Dashboard"
+    timeout: 20000
+- extendedWaitUntil:
+    visible: "Chat"
+    timeout: 20000
